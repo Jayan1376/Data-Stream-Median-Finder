@@ -1,0 +1,153 @@
+Data Stream Median Finder 
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+
+typedef struct Node {
+    int data;
+    struct Node* next;
+} Node;
+
+Node* head = NULL;
+
+// Create a new node
+Node* createNode(int value) {
+    Node* newNode = (Node*) malloc(sizeof(Node));
+    newNode->data = value;
+    newNode->next = NULL;
+    return newNode;
+}
+
+// Check if value already exists
+bool exists(int value) {
+    Node* current = head;
+    while (current != NULL) {
+        if (current->data == value) return true;
+        current = current->next;
+    }
+    return false;
+}
+
+// Insert in sorted order, no duplicates
+void insertSorted(int value) {
+    if (exists(value)) return;
+
+    Node* newNode = createNode(value);
+
+    if (head == NULL || value < head->data) {
+        newNode->next = head;
+        head = newNode;
+        return;
+    }
+
+    Node* current = head;
+    while (current->next != NULL && current->next->data < value) {
+        current = current->next;
+    }
+
+    newNode->next = current->next;
+    current->next = newNode;
+}
+
+// Count nodes
+int countNodes() {
+    int count = 0;
+    Node* current = head;
+    while (current != NULL) {
+        count++;
+        current = current->next;
+    }
+    return count;
+}
+
+// Find median
+double findMedian() {
+    int n = countNodes();
+    if (n == 0) return -1;
+
+    Node* current = head;
+    for (int i = 0; i < n / 2 - (n % 2 == 0 ? 1 : 0); i++) {
+        current = current->next;
+    }
+
+    if (n % 2 != 0) {
+        return current->data;
+    } else {
+        return (current->data + current->next->data) / 2.0;
+    }
+}
+
+// Print list
+void printList() {
+    Node* current = head;
+    printf("Current list: ");
+    while (current != NULL) {
+        printf("%d ", current->data);
+        current = current->next;
+    }
+    printf("\n");
+}
+
+// Main
+int main() {
+    int choice;
+    char input[256];
+
+    // Flags to track used options
+    bool usedInsert = false;
+    bool usedPrint = false;
+    bool usedMedian = false;
+
+    while (1) {
+        printf("\nMenu:\n");
+        if (!usedInsert) printf("1. Insert numbers (space-separated)\n");
+        if (!usedPrint) printf("2. Print list\n");
+        if (!usedMedian) printf("3. Find median\n");
+        printf("Enter choice: ");
+
+        scanf("%d", &choice);
+        getchar(); // Consume leftover newline
+
+        // Block used choices
+        if ((choice == 1 && usedInsert) ||
+            (choice == 2 && usedPrint) ||
+            (choice == 3 && usedMedian)) {
+            printf("This option has already been used and is now disabled.\n");
+            continue;
+        }
+
+        switch (choice) {
+            case 1:
+                printf("Enter numbers (space-separated): ");
+                fgets(input, sizeof(input), stdin);
+                char* token = strtok(input, " \n");
+                while (token != NULL) {
+                    int value = atoi(token);
+                    insertSorted(value);
+                    token = strtok(NULL, " \n");
+                }
+                usedInsert = true;
+                break;
+
+            case 2:
+                printList();
+                usedPrint = true;
+                break;
+
+            case 3:
+                if (head == NULL)
+                    printf("List is empty. Median not available.\n");
+                else
+                    printf("Median: %.2f\n", findMedian());
+                // Exit after finding the median
+                exit(0);
+
+            default:
+                printf("Invalid choice. Try again.\n");
+        }
+    }
+
+    return 0;
+}
